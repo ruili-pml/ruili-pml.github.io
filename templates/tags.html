@@ -1,0 +1,4 @@
+{% for t in note_tags %}
+{% if t.slug %}<a class="tag" href="{{ base }}index.html#tag-{{ t.slug }}">{{ t.name }}</a>{% else %}<span class="tag">{{ t.name }}</span>{% endif %}
+
+{% endfor %}

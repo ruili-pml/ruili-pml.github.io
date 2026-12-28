@@ -1,0 +1,134 @@
+# -*- mode: Perl -*-
+# A small stand-in for xparse, so \NewDocumentCommand & friends work.
+# LaTeXML 0.8.8 otherwise tries to interpret the whole LaTeX3 kernel, which
+# hangs on recent TeX Live versions.  Supports the argument types
+#   m  o  O{default}  s  t<tok>  d<a><b>  D<a><b>{default}  r<a><b>  R<a><b>{default}
+#   e{tokens}  E{tokens}{defaults}  g  G{default}  v     (+, ! and >{...} are accepted and ignored)
+package LaTeXML::Package::Pool;
+use strict;
+use warnings;
+use LaTeXML::Package;
+
+DefMacroI('\@xp@novalue', undef, '-NoValue-', protected => 1);
+DefMacroI('\BooleanTrue',  undef, 'TRUE',  protected => 1);
+DefMacroI('\BooleanFalse', undef, 'FALSE', protected => 1);
+
+# --- argument specification -> list of [type, @data]
+sub xp_parse_spec {
+  my ($spec) = @_;
+  my @toks = grep { $_->getCatcode != CC_SPACE } $spec->unlist;
+  my @out;
+  my $group = sub {    # next token, or next {...} group, as a token list
+    my $t = shift @toks;
+    return Tokens() unless defined $t;
+    return Tokens($t) unless $t->getCatcode == CC_BEGIN;
+    my ($depth, @g) = (1);
+    while (defined(my $u = shift @toks)) {
+      $depth++ if $u->getCatcode == CC_BEGIN;
+      $depth-- if $u->getCatcode == CC_END;
+      last unless $depth;
+      push(@g, $u); }
+    return Tokens(@g); };
+  while (defined(my $t = shift @toks)) {
+    my $c = $t->getString;
+    if    ($c eq '+' || $c eq '!') { next; }
+    elsif ($c eq '>') { &$group(); }
+    elsif ($c =~ /^[OG]$/)  { push(@out, [$c, &$group()]); }
+    elsif ($c eq 't')       { push(@out, [$c, shift @toks]); }
+    elsif ($c =~ /^[dr]$/)  { push(@out, [$c, shift @toks, shift @toks]); }
+    elsif ($c =~ /^[DR]$/)  { push(@out, [$c, shift @toks, shift @toks, &$group()]); }
+    elsif ($c eq 'e')       { push(@out, [$c, &$group()]); }
+    elsif ($c eq 'E')       { push(@out, [$c, &$group(), &$group()]); }
+    else                    { push(@out, [$c]); } }
+  return @out; }
+
+# --- read the actual arguments from the input
+sub xp_read_args {
+  my ($gullet, @spec) = @_;
+  my $none = T_CS('\@xp@novalue');
+  my @args;
+  foreach my $s (@spec) {
+    my ($type, @d) = @$s;
+    if ($type eq 'm' || $type eq 'v') { push(@args, $gullet->readArg || Tokens()); }
+    elsif ($type eq 'o' || $type eq 'O') {
+      my $v = $gullet->readOptional;
+      push(@args, defined $v ? $v : ($type eq 'O' ? $d[0] : Tokens($none))); }
+    elsif ($type eq 's' || $type eq 't') {
+      my $want = $type eq 's' ? T_OTHER('*') : $d[0];
+      my $t = $gullet->readNonSpace;
+      my $hit = defined $t && $t->getString eq $want->getString;
+      $gullet->unread($t) if defined $t && !$hit;
+      push(@args, Tokens(T_CS($hit ? '\BooleanTrue' : '\BooleanFalse'))); }
+    elsif ($type =~ /^[dDrR]$/) {
+      my ($open, $close, $default) = @d;
+      my $t = $gullet->readNonSpace;
+      if (defined $t && $t->getString eq $open->getString) { push(@args, $gullet->readUntil($close)); }
+      else {
+        $gullet->unread($t) if defined $t;
+        push(@args, defined $default ? $default : Tokens($none)); } }
+    elsif ($type eq 'g' || $type eq 'G') {
+      my $t = $gullet->readNonSpace;
+      $gullet->unread($t) if defined $t;
+      push(@args, (defined $t && $t->getCatcode == CC_BEGIN) ? $gullet->readArg
+        : ($type eq 'G' ? $d[0] : Tokens($none))); }
+    elsif ($type eq 'e' || $type eq 'E') {
+      my @want = $d[0]->unlist;
+      my @def  = $type eq 'E' ? $d[1]->unlist : ();
+      my %got;
+      while (defined(my $t = $gullet->readNonSpace)) {
+        my $k = $t->getString;
+        if ((grep { $_->getString eq $k } @want) && !exists $got{$k}) { $got{$k} = $gullet->readArg; }
+        else { $gullet->unread($t); last; } }
+      for my $i (0 .. $#want) {
+        my $k = $want[$i]->getString;
+        push(@args, exists $got{$k} ? $got{$k} : (defined $def[$i] ? Tokens($def[$i]) : Tokens($none))); } }
+    else {
+      Warn('unexpected', $type, $gullet, "Unknown xparse argument type '$type'"); } }
+  return map { ref $_ eq 'LaTeXML::Core::Tokens' ? $_ : Tokens($_) } @args; }
+
+sub xp_define {
+  my ($cs, $spec, $body) = @_;
+  my @spec = xp_parse_spec($spec);
+  $body = $body->packParameters;
+  DefMacroI($cs, undef, sub {
+      my ($gullet) = @_;
+      my @args = xp_read_args($gullet, @spec);
+      return $body->substituteParameters(@args); }, protected => 1);
+  return; }
+
+sub xp_cs { my ($t) = @_; my ($cs) = grep { $_->getCatcode != CC_SPACE } $t->unlist; return $cs; }
+
+foreach my $kind (qw(New Renew Declare)) {
+  foreach my $exp ('', 'Expandable') {
+    DefPrimitive('\\' . $kind . $exp . 'DocumentCommand {}{}{}', sub {
+        my ($stomach, $cs, $spec, $body) = @_;
+        xp_define(xp_cs($cs), $spec, $body); return; }); }
+  DefPrimitive('\\' . $kind . 'DocumentEnvironment {}{}{}{}', sub {
+      my ($stomach, $name, $spec, $begin, $end) = @_;
+      $name = ToString($name); $name =~ s/\s//g;
+      my @spec = xp_parse_spec($spec);
+      ($begin, $end) = ($begin->packParameters, $end->packParameters);
+      DefMacroI(T_CS("\\$name"), undef, sub {
+          my ($gullet) = @_;
+          my @args = xp_read_args($gullet, @spec);
+          AssignValue("xparse_env_$name" => [@args], 'local');
+          return $begin->substituteParameters(@args); });
+      DefMacroI(T_CS("\\end$name"), undef, sub {
+          return $end->substituteParameters(@{ LookupValue("xparse_env_$name") || [] }); });
+      return; }); }
+DefPrimitive('\ProvideDocumentCommand {}{}{}', sub {
+    my ($stomach, $cs, $spec, $body) = @_;
+    $cs = xp_cs($cs);
+    xp_define($cs, $spec, $body) unless LookupMeaning($cs); return; });
+
+# --- tests
+sub xp_is { my ($arg, $name) = @_; my ($t) = $arg->unlist; return defined $t && $t->getString eq $name; }
+foreach my $test (['NoValue', '\@xp@novalue', 0], ['Value', '\@xp@novalue', 1], ['Boolean', '\BooleanTrue', 0]) {
+  my ($n, $tok, $neg) = @$test;
+  my $is = sub { my $r = xp_is($_[0], $tok); return $neg ? !$r : $r; };
+  DefMacro("\\If${n}TF{}{}{}", sub { return &$is($_[1]) ? $_[2] : $_[3]; });
+  DefMacro("\\If${n}T{}{}",    sub { return &$is($_[1]) ? $_[2] : (); });
+  DefMacro("\\If${n}F{}{}",    sub { return &$is($_[1]) ? ()    : $_[2]; }); }
+DefMacro('\IfBlankTF{}{}{}', sub { return (grep { $_->getCatcode != CC_SPACE } $_[1]->unlist) ? $_[3] : $_[2]; });
+
+1;

@@ -1,0 +1,48 @@
+# Shown in this order. Your own name is set in bold automatically.
+- title: Streamlining Prediction in Bayesian Deep Learning
+  authors: Rui Li, Marcus Klasson, Arno Solin, Martin Trapp
+  venue: International Conference on Learning Representations (ICLR), 2025
+  image: img/pubs/suq.webp
+  paper: https://arxiv.org/abs/2411.18425
+  code: https://github.com/AaltoML/SUQ
+  text: >-
+    While estimating posterior has been actively researched in Bayesian deep learning (BDL),
+    how to make predictions with posterior efficiently is largely overlooked. We examine
+    streamlining prediction in BDL through a single forward pass without sampling. We showcase
+    our approach for both MLP and transformer models, such as ViT and GPT-2.
+
+- title: Post-hoc Probabilistic Vision–Language Models
+  authors: >-
+    Anton Baumann, Rui Li, Marcus Klasson, Santeri Mentu, Shyamgopal Karthik, Zeynep Akata,
+    Arno Solin, Martin Trapp
+  venue: International Conference on Learning Representations (ICLR), 2026
+  image: img/pubs/bayesvlm.webp
+  paper: https://arxiv.org/abs/2412.06014
+  code: https://github.com/AaltoML/BayesVLM
+  text: >-
+    While Vision–Language models have shown remarkable performance in various tasks, the lack
+    of uncertainty estimation makes them unreliable in high-stakes applications. We propose a
+    post-hoc uncertainty quantification method based on Laplace approximation, which provides
+    useful predictive uncertainties and better calibration.
+
+- title: Improving Hyperparameter Learning under Approximate Inference in Gaussian Process Models
+  authors: Rui Li, Ti John, Arno Solin
+  venue: International Conference on Machine Learning (ICML), 2023
+  image: img/pubs/gp.webp
+  paper: https://arxiv.org/abs/2306.04201
+  code: https://github.com/AaltoML/improved-hyperparameter-learning
+  text: >-
+    Variational inference and expectation propagation are two commonly used approximate
+    inferences in Gaussian process models with complementary advantages. We developed a hybrid
+    training procedure to bring the best of both worlds.
+
+- title: Flatness Improves Backbone Generalisation in Few-shot Classification
+  authors: Rui Li, Martin Trapp, Marcus Klasson, Arno Solin
+  venue: Winter Conference on Applications of Computer Vision (WACV), 2025. Oral
+  image: img/pubs/flatfsc.webp
+  paper: https://arxiv.org/abs/2404.07696
+  code: https://github.com/AaltoML/FlatFSL
+  text: >-
+    In few-shot classification most efforts focus on adapting the backbone to the target domain
+    without considering the importance of backbone training. We show that flatness-aware backbone
+    optimisation can lead to better generalisation through theoretical and empirical results.

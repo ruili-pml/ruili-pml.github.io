@@ -1,0 +1,15 @@
+package LaTeXML::Package::Pool;
+use strict; use warnings; use LaTeXML::Package;
+# Enough of biblatex for notes: files, citing and the list itself.
+RequirePackage('natbib', options => ['numbers']);
+RawTeX(<<'EOTeX');
+\def\@site@bibs{}
+\newcommand{\addbibresource}[2][]{\ifx\@site@bibs\@empty\xdef\@site@bibs{#2}\else\xdef\@site@bibs{\@site@bibs,#2}\fi}
+\newcommand{\printbibliography}[1][]{\bibliographystyle{plainnat}\expandafter\bibliography\expandafter{\@site@bibs}}
+\newcommand{\parencite}[2][]{\citep{#2}}
+\newcommand{\autocite}[2][]{\citep{#2}}
+\newcommand{\textcite}[2][]{\citet{#2}}
+\newcommand{\footcite}[2][]{\footnote{\citet{#2}}}
+\newcommand{\ExecuteBibliographyOptions}[2][]{}
+EOTeX
+1;

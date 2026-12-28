@@ -1,0 +1,107 @@
+% draft: true
+% summary: A test page that uses the shorthand file, numbered equations, a theorem, an algorithm, a TikZ drawing, code and a bibliography.
+\documentclass[11pt]{article}
+\input{../../some/folder/on/my/laptop/shorthand}
+
+\title{Example: a note straight from LaTeX}
+\author{Rui Li}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Linear regression in shorthand}\label{sec:model}
+
+This file is an ordinary note. It compiles with \texttt{pdflatex}, loads the shorthand with \verb|\input|, and is not changed for the web. Take data $\bX \in \reals^{n \times d}$, $\by \in \reals^n$ and weights $\bw \in \reals^d$ with
+\begin{equation}\label{eq:model}
+  p(\bw) = \gaussian{\bw}{\bzero}{\alpha^{-1}\bI}, \qquad p(\by \given \bX, \bw) = \gaussian{\by}{\bX\bw}{\beta^{-1}\bI}.
+\end{equation}
+
+\begin{theorem}[Posterior]\label{thm:post}
+Under \eqref{eq:model}, $p(\bw \given \bX, \by) = \gaussian{\bw}{\bmu}{\bSigma}$ with
+\begin{align}
+  \bSigma &= \left(\alpha \bI + \beta \bX^\top \bX\right)^{-1}, \label{eq:cov}\\
+  \bmu    &= \beta\, \bSigma \bX^\top \by. \label{eq:mean}
+\end{align}
+\end{theorem}
+
+\begin{proof}
+Collect the terms in $\bw$ of the log joint:
+\begin{align*}
+  \log p(\bw, \by \given \bX)
+    &= -\frac{\alpha}{2}\norm{\bw}^2 - \frac{\beta}{2}\norm{\by - \bX\bw}^2 + \text{const} \\
+    &= -\frac{1}{2}\bw^\top \underbrace{\left(\alpha\bI + \beta\bX^\top\bX\right)}_{\bSigma^{-1}} \bw + \beta\, \bw^\top \bX^\top \by + \text{const}.
+\end{align*}
+Completing the square gives \cref{eq:cov,eq:mean}.
+\end{proof}
+
+\begin{definition}
+The \emph{predictive distribution} at a new input $\bx_*$ averages the likelihood over the posterior in \cref{thm:post}, i.e.
+\(
+  p(y_* \given \bx_*, \bX, \by) = \gaussian{y_*}{\bmu^\top \bx_*}{\beta^{-1} + \bx_*^\top \bSigma \bx_*}.
+\)
+\end{definition}
+
+\section{Colour}
+
+Colour works in text and in equations: \textcolor{blue}{blue words}, \colorbox{yellow}{a highlighted phrase}, or any colour defined with \verb|\definecolor|.
+\(
+  \log p(\by) = \textcolor{blue}{\EE_{q}\left[\log p(\by \given \bw)\right]} - \textcolor{red}{\kl{q(\bw)}{p(\bw)}} + \colorbox{yellow}{$\kl{q(\bw)}{p(\bw \given \by)}$}
+\)
+
+\section{Figures, algorithms and code}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[>=stealth, node distance=16mm, every node/.style={font=\small}]
+  \node[circle, draw, minimum size=9mm] (w) {$\bw$};
+  \node[circle, draw, fill=blue!12, minimum size=9mm, right=of w] (y) {$y_i$};
+  \node[circle, fill, inner sep=1.6pt, right=of y, label=right:{$\bx_i$}] (x) {};
+  \node[circle, fill, inner sep=1.6pt, left=of w, label=left:{$\alpha$}] (a) {};
+  \draw[->] (a) -- (w); \draw[->] (w) -- (y); \draw[->] (x) -- (y);
+  \draw[rounded corners] (1.75,-0.95) rectangle (5.35,0.75);
+  \node at (5.05,-0.68) {$n$};
+\end{tikzpicture}
+\caption{The model in \eqref{eq:model}, drawn with TikZ.}\label{fig:model}
+\end{figure}
+
+When $n$ is large, $\bmu$ is found without forming $\bSigma$. \Cref{alg:gd} does it by gradient descent on the negative log joint $\mcL(\bw)$.\footnote{The minimiser is $\argmin_{\bw} \mcL(\bw) = \bmu$, since the posterior is Gaussian.}
+
+\begin{algorithm}[h]
+\caption{Posterior mean by gradient descent}\label{alg:gd}
+\begin{algorithmic}[1]
+\STATE Initialise $\bw \gets \bm{0}$
+\FOR{$t = 1$ to $T$}
+  \STATE $\bg \gets \alpha\bw - \beta\bX^\top(\by - \bX\bw)$
+  \STATE $\bw \gets \bw - \eta\, \bg$
+\ENDFOR
+\RETURN $\bw$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{lstlisting}[language=Python]
+def posterior(X, y, alpha=1.0, beta=25.0):
+    # Equations (2) and (3)
+    precision = alpha * np.eye(X.shape[1]) + beta * X.T @ X
+    mean = beta * np.linalg.solve(precision, X.T @ y)
+    return mean, np.linalg.inv(precision)
+\end{lstlisting}
+
+\begin{table}[h]
+\centering
+\caption{Cost of each route.}
+\begin{tabular}{lcc}
+\toprule
+ & Time & Memory \\
+\midrule
+Closed form & $\mathcal{O}(nd^2 + d^3)$ & $\mathcal{O}(d^2)$ \\
+Gradient descent & $\mathcal{O}(Tnd)$ & $\mathcal{O}(d)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For prediction in neural networks without sampling, see \cite{li2025streamlining}.
+
+\bibliographystyle{plain}
+\bibliography{refs}
+\end{document}

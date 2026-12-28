@@ -1,0 +1,18 @@
+package LaTeXML::Package::Pool;
+use strict; use warnings; use LaTeXML::Package;
+# The real file is read as it is; then the few macros built from TeX boxes or
+# \mathchoice, which have no web equivalent, get plain versions.
+RequirePackage('centernot');
+InputDefinitions('shortex-light', type => 'sty', noltxml => 1, handleoptions => 1, withoptions => 1);
+RawTeX(<<'EOTeX');
+\makeatletter
+\let\sqrt\oldsqrt
+\renewcommand{\lcrx}[4][{-2}]{\IfEq{#1}{-2}{\@lcrx[-1]{#2}{#3}{#4}}{\@lcrx[#1]{#2}{#3}{#4}}}
+\def\indep{\mathrel{\perp\!\!\!\perp}}
+\def\distiid{\overset{\text{i.i.d.}}{\sim}}
+\def\distind{\overset{\text{indep}}{\sim}}
+\def\distNamed#1{\mathsf{#1}}
+\def\kron{\otimes}
+\makeatother
+EOTeX
+1;

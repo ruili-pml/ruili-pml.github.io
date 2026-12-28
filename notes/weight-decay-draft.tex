@@ -1,0 +1,53 @@
+% draft: true
+% summary: The passage you pasted, exactly as you sent it.
+\title{Test: the equations you pasted}
+\date{2026-12-28}
+
+\subsubsection{Decoupled weight decay}
+To prevent overfitting, a regularisation term is usually added to the objective:
+\[
+& \mcL(\btheta) = \mcL_{\mcD}(\btheta) + \frac{\lambda}{2} \| \btheta \|_2^2 \\
+& \nabla_{\btheta} \mcL(\btheta) = \nabla_{\btheta} \mcL_{\mcD}(\btheta) + \lambda \btheta 
+\]
+
+In pre-conditioning methods, if we apply it on the whole objective, the update would be
+\[
+\btheta_{t+1} &= \btheta_t - \alpha \bS_t^{-\nicefrac12} \big( \nabla_{\btheta} \mcL_{\mcD}(\btheta) + \lambda \btheta \big) \\
+&= \btheta_t - \alpha \bS_t^{-\nicefrac12} \nabla_{\btheta} \mcL_{\mcD}(\btheta) - \alpha \lambda \bS_t^{-\nicefrac12} \btheta_t \\
+&= \lp 1 - \alpha \lambda \bS_t^{-\nicefrac12} \rp \btheta_t - \alpha \bS_t^{-\nicefrac12} \nabla_{\btheta} \mcL_{\mcD}(\btheta) 
+\]
+
+Now the weight decay is scaled by the pre-conditioner.
+In the decoupled version, we only apply pre-conditioning on the data term gradient:
+\[
+\btheta_{t+1} &= \btheta_t - \alpha \bS_t^{-\nicefrac12} \nabla_{\btheta} \mcL_{\mcD}\btheta - \alpha \lambda \btheta \\
+&= (1-\alpha \lambda)\btheta_t  - \alpha \bS_t^{-\nicefrac12} \nabla_{\btheta} \mcL_{\mcD}(\btheta)
+\]
+
+Difference between Adam and AdamW is where to add the regularisation term gradient.
+
+Decoupled weight decay does not correspond to the L2 regularisation any more:
+\[
+\btheta_{t+1} &=  (1-\alpha \lambda)\btheta_t  - \alpha \bS_t^{-\nicefrac12} \nabla_{\btheta} \mcL_{\mcD}(\btheta) \\ 
+&= \btheta_t - \alpha \bS_t^{-\nicefrac12} \lp \nabla_{\btheta} \mcL_{\mcD}(\btheta) + \lambda \bS_t^{-\nicefrac12} \btheta_t \rp 
+\]
+As 
+\[
+\nabla_{\btheta} \lp \frac{\lambda}{2} \btheta\transpose \bS^{\nicefrac12} \btheta\rp = \lambda \bS_t^{\nicefrac12}\btheta_t
+\]
+the objective corresponds to decoupled weight decay is
+\[
+\mcL_{\mcD}(\btheta) + \frac{\lambda}{2} \btheta\transpose\bS^{\nicefrac12}\btheta
+\]
+
+In practice the pre-conditioner changes every step, so we have a changing objective
+
+
+Note that $\bQ = \bQ_L \kron \bQ_R$ is the eigenvectors of $\bS = \bL^{\nicefrac12} \kron \bR^{\nicefrac12}$, and $\bLambda_L^{\nicefrac12} \kron \bLambda_R^{\nicefrac12}$ is the eigenvalues of $\bS$.
+\[
+\bS^{-\nicefrac12}\rvec(\bG) &= \left[ (\bQ_L \kron \bQ_R)(\bLambda_L^{\nicefrac12} \kron \bLambda_R^{\nicefrac12}) (\bQ_L \kron \bQ_R)\transpose \right]^{-\nicefrac12}\rvec(\bG)\\
+&= \textcolor{mypurple!70!black}{(\bQ_L \kron \bQ_R)}\textcolor{myblue}{(\bLambda_L^{-\nicefrac14} \kron \bLambda_R^{-\nicefrac14})} \textcolor{mypurple}{(\bQ_L \kron \bQ_R)\transpose} \rvec(\bG) \\
+&= (\bQ_L \kron \bQ_R)(\bLambda_L^{-\nicefrac14} \kron \bLambda_R^{-\nicefrac14}) \rvec(\bQ_L\transpose\bG\bQ_R) \\
+&=(\bQ_L \kron \bQ_R) \rvec(\bLambda_L^{-\nicefrac14}\bQ_L\transpose\bG\bQ_R\bLambda_R^{-\nicefrac14}) \\
+&=\rvec(\bQ_L\bLambda_L^{-\nicefrac14}\bQ_L\transpose\bG\bQ_R\bLambda_R^{-\nicefrac14}\bQ_R\transpose)
+\]

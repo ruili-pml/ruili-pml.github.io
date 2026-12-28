@@ -1,0 +1,60 @@
+% Loaded by every note that has no preamble of its own; others can \input{shorthand}.
+\usepackage{amsmath,amssymb,graphicx,booktabs,algorithm,algorithmic,listings,tikz,hyperref}
+\usetikzlibrary{positioning}
+\usepackage{safecolours}
+\usepackage{shortex-light}
+
+% custom colors
+\colorlet{scBlue}{tol-colour1}
+\colorlet{scRed}{tol-colour2}
+\colorlet{scGreen}{tol-colour3}
+\colorlet{scYellow}{tol-colour4}
+\colorlet{scCyan}{tol-colour5}
+\colorlet{scPurple}{tol-colour6}
+
+
+\newcommand{\BigO}{\mathcal{O}}
+\newcommand{\cvec}{\operatorname{cvec}}
+\newcommand{\rvec}{\operatorname{rvec}}
+
+\newcommand{\bthetaMAP}{\btheta_{\text{MAP}}}
+\newcommand{\dataset}{\mathcal{D}}
+\newcommand{\covariance}{\mathbf{\Sigma}}
+\newcommand{\jacobian}{\mathbf{J}}
+\newcommand{\lp}{\left(}
+\newcommand{\rp}{\right)}
+\newcommand{\gaussian}[3]{\mathcal{N}\lp #1; \, #2,#3 \rp}
+
+\newcommand{\MAPtheta}{\btheta^*_{\mathrm{MAP}}}
+
+\newcommand{\Din}{\ensuremath{D_{\text{in}}}}
+\newcommand{\Dout}{\ensuremath{D_{\text{out}}}}
+
+\newcommand{\expect}[1]{\mathbb{E}\left \lbrack #1\right \rbrack}
+\newcommand{\var}[1]{\mathbb{V}\mathrm{ar}\left \lbrack #1\right \rbrack}
+\newcommand{\lbar}[1]{\overline{#1}}
+
+\newcommand{\cov}[2]{\mathbb{C}\mathrm{ov}\lp#1, \,#2\rp}
+\newcommand{\gradients}{\mathbf{J}_\activate{\hiddens}|_{\hiddens=\hmeans}}
+\newcommand{\shortgradients}{\mathbf{J}_\activate{\hmeans}}
+
+\newcommand{\hessian}{\mathbf{H}}
+\newcommand{\precision}{\mathbf{P}}
+\newcommand{\activation}{\ba}
+
+\newcommand{\eigval}{\mathbf{\Lambda}}
+\newcommand{\identity}{\mathbf{I}}
+
+\newcommand{\oldbphi}{\bphi_{\text{old}}}
+
+\newcommand{\parameterise}{\,;\,}
+
+\definecolor{mypurple}{rgb}{0.478, 0.369, 1.0}
+\definecolor{myblue}{rgb}{0.2, 0.6, 1.0}
+\definecolor{mygreen}{rgb}{0.2, 0.667, 0.2}
+\definecolor{mypink}{HTML}{F88379}
+\definecolor{myorange}{HTML}{FFA500}
+
+\definecolor{note-blue}{RGB}{0, 102, 204}
+\definecolor{note-green}{RGB}{102, 204, 0}
+\definecolor{note-purple}{RGB}{153, 51, 153}

@@ -1,0 +1,17 @@
+<ul class="notelist">
+{% for n in notes %}
+  <li data-tags="{% for t in n.tags %}{{ t.slug }} {% endfor %}">
+    <time datetime="{{ n.date }}">{{ n.date|day }}</time>
+    <div>
+      <h3><a href="{{ base }}{{ n.slug }}.html">{{ n.title_html|safe }}</a></h3>
+      <p>{{ n.summary }}</p>
+      {% if n.tags or n.draft %}
+      <p class="tags">{% if n.draft %}<strong>Draft, not public</strong>{% endif %}
+
+      {% set note_tags = n.tags %}{% include "tags.html" %}
+      </p>
+      {% endif %}
+    </div>
+  </li>
+{% endfor %}
+</ul>

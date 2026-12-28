@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ note.title }} – {{ site.name }}{% endblock %}
+{% block description %}{{ note.summary }}{% endblock %}
+{% block body_class %}notepage{% endblock %}
+{% block head %}
+<link rel="preload" href="{{ root }}fonts/latin-modern-math.woff2" as="font" type="font/woff2" crossorigin>
+{% if note.unlisted or note.draft %}<meta name="robots" content="noindex">{% endif %}
+{% endblock %}
+{% block main %}
+<article class="note{% if note.toc %} has-toc{% endif %}">
+  <header>
+    <h1>{{ note.title_html|safe }}</h1>
+    <p class="meta">
+      <time datetime="{{ note.date }}">{{ note.date|day }}</time>
+      {% if note.draft %}<strong>Draft, not public</strong>{% endif %}
+      {% if note.pdf %}<a href="{{ note.slug }}.pdf">PDF</a>{% endif %}
+
+    </p>
+    {% if note.tags %}
+    <p class="tags">
+    {% set base = "" %}{% set note_tags = note.tags %}{% include "tags.html" %}
+    </p>
+    {% endif %}
+  </header>
+  {% if note.toc %}
+  <details class="toc" open>
+    <summary>Contents</summary>
+    <ol>
+    {% for t in note.toc %}
+      <li class="l{{ t.level }}"><a href="#{{ t.id }}">{{ t.html|safe }}</a></li>
+    {% endfor %}
+    </ol>
+  </details>
+  {% endif %}
+  <div class="body">
+{{ note.html|safe }}
+  </div>
+  {% if older or newer %}
+  <nav class="turn" aria-label="More notes">
+    {% if older %}<a class="older" rel="prev" href="{{ older.slug }}.html"><span>← Previous</span>{{ older.title_html|safe }}</a>{% endif %}
+
+    {% if newer %}<a class="newer" rel="next" href="{{ newer.slug }}.html"><span>Next →</span>{{ newer.title_html|safe }}</a>{% endif %}
+
+  </nav>
+  {% endif %}
+</article>
+{% endblock %}
+{% block scripts %}<script src="{{ root }}note.js?v={{ version }}" defer></script>{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Notes by {{ site.name }}{% endblock %}
+{% block description %}{{ site.notes_intro }}{% endblock %}
+{% block main %}
+<div class="narrow wide">
+  <h1>Notes</h1>
+  <p class="lead">{{ site.notes_intro }}</p>
+  <div class="browse">
+    <nav class="tagbox" aria-labelledby="tags-title">
+      <h2 id="tags-title">Tags</h2>
+      <p class="tags">
+        <a class="tag" href="#all" aria-current="true">All</a>
+        {% for t in tags %}
+        <a class="tag" href="#tag-{{ t.slug }}">{{ t.name }}{% if t.count > 1 %} <small>{{ t.count }}</small>{% endif %}</a>
+        {% endfor %}
+      </p>
+    </nav>
+    {% set base = "" %}
+    {% include "notelist.html" %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ root }}tags.js?v={{ version }}" defer></script>{% endblock %}

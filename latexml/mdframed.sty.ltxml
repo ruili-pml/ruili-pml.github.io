@@ -1,0 +1,7 @@
+package LaTeXML::Package::Pool;
+use strict; use warnings; use LaTeXML::Package;
+DefMacro('\mdfsetup{}', ''); DefMacro('\mdfdefinestyle{}{}', ''); DefMacro('\surroundwithmdframed[]{}', '');
+DefEnvironment('{mdframed}[]', "<ltx:logical-block class='boxed'>#body</ltx:logical-block>");
+DefMacro('\newmdenv[]{}', '\newenvironment{#2}{\begin{mdframed}}{\end{mdframed}}');
+DefMacro('\newmdtheoremenv[]{}[]{}', '\newtheorem{#2}{#4}');
+1;

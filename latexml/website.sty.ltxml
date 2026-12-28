@@ -1,0 +1,19 @@
+# Loaded before every note.
+package LaTeXML::Package::Pool;
+use strict; use warnings; use LaTeXML::Package;
+# Read the author's own .sty files (e.g. \usepackage{shorthand}) instead of skipping them.
+AssignValue('INCLUDE_STYLES' => 'searchpaths', 'global');
+# Modern LaTeX has \NewDocumentCommand built in.
+RequirePackage('xparse');
+# Theorem bodies are upright: LaTeXML otherwise turns \bm{w} upright inside italic text.
+LoadPool('LaTeX');
+RequirePackage('amsthm');
+RawTeX('\newtheoremstyle{plain}{}{}{\normalfont}{}{\bfseries}{.}{}{}\theoremstyle{plain}');
+# LaTeXML numbers subequations (1a), (1b) but does not offer amsmath's \theparentequation,
+# which is needed for other styles such as (1.1), (1.2).
+Let('\ws@subnumbering@begin', '\lx@equationgroup@subnumbering@begin');
+DefPrimitive('\ws@saveparent', sub {
+    my $n = UnTeX(Expand(T_CS('\theequation')));    # the sub-counter is still 0, which prints as nothing
+    DefMacroI('\theparentequation', undef, $n); return; });
+DefMacroI('\lx@equationgroup@subnumbering@begin', undef, '\ws@subnumbering@begin\ws@saveparent');
+1;

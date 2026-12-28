@@ -1,0 +1,35 @@
+name: Rui Li
+url: https://ruili-pml.github.io
+description: PhD student at Aalto University working on Bayesian deep learning and efficient uncertainty quantification for large-scale models.
+
+# The line under your name. [text](link), **bold** and *italic* work everywhere in content/.
+intro: >-
+  Hi, welcome. I am a PhD student at Aalto University, working with
+  [Arno Solin](https://users.aalto.fi/~asolin/) and [Martin Trapp](https://trappmartin.github.io/).
+
+# EDIT ME: the keywords shown under the intro, in this order.
+keywords:
+  - Bayesian deep learning
+  - Reliable large-scale models
+  - Probabilistic machine learning
+
+# Leave an empty line between paragraphs.
+about: |
+  My research mainly focuses on Bayesian deep learning and probabilistic machine learning. I'm particularly interested in reliable large-scale models.
+
+  Before my PhD, I obtained my master degree in Machine Learning from University College London and bachelor degree in Physics from Sun Yat-sen University.
+
+# Shown as text, not a link. Written as a pattern so that spam bots do not collect the real address.
+email: firstname.lastname@aalto.fi
+scholar: https://scholar.google.com/citations?user=2HW6eeUAAAAJ
+github: https://github.com/ruili-pml
+linkedin: https://www.linkedin.com/in/ruili-pml/
+cv: pdfs/CV.pdf
+
+notes_intro: Technical notes on things I've looked into. Likely messy, but might be useful.
+
+# Old addresses that should keep working.
+redirects:
+  /blog/index.html: /notes/index.html
+  /blog/html/online_softmax.html: /notes/online-softmax.html
+  /blog/html/what_is_kv_cache.html: /notes/kv-cache.html

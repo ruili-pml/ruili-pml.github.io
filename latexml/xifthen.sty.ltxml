@@ -1,0 +1,7 @@
+package LaTeXML::Package::Pool;
+use strict; use warnings; use LaTeXML::Package;
+RequirePackage('ifthen');
+RawTeX(<<'EOTeX');
+\long\def\isempty#1{\equal{#1}{}}
+EOTeX
+1;

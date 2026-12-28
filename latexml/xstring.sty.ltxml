@@ -1,0 +1,12 @@
+package LaTeXML::Package::Pool;
+use strict; use warnings; use LaTeXML::Package;
+# The comparisons people use in shorthand; the rest of xstring is not provided.
+sub xs_text { my ($t) = @_; my $s = defined $t ? ToString(Expand($t)) : ''; $s =~ s/^\s+|\s+$//g;
+  while ($s =~ /^\{(.*)\}$/s) { $s = $1; } return $s; }
+sub xs_same { my ($x, $y) = (xs_text($_[0]), xs_text($_[1])); my $n = qr/^[+-]?\d*\.?\d+$/;
+  return ($x =~ $n && $y =~ $n) ? $x == $y : $x eq $y; }
+DefMacro('\IfEq OptionalMatch:* {}{}{}{}',     sub { return xs_same($_[2], $_[3]) ? $_[4] : $_[5]; });
+DefMacro('\IfStrEq OptionalMatch:* {}{}{}{}',  sub { return xs_text($_[2]) eq xs_text($_[3]) ? $_[4] : $_[5]; });
+DefMacro('\IfSubStr OptionalMatch:* {}{}{}{}', sub { return index(xs_text($_[2]), xs_text($_[3])) >= 0 ? $_[4] : $_[5]; });
+DefMacro('\IfInteger{}{}{}', sub { return xs_text($_[1]) =~ /^[+-]?\d+$/ ? $_[2] : $_[3]; });
+1;

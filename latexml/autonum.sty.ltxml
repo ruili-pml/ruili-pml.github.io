@@ -1,0 +1,4 @@
+package LaTeXML::Package::Pool;
+use strict; use warnings; use LaTeXML::Package;
+# autonum only hides the numbers of unreferenced equations; harmless to skip on the web.
+1;

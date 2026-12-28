@@ -1,0 +1,7 @@
+package LaTeXML::Package::Pool;
+use strict; use warnings; use LaTeXML::Package;
+RequirePackage('mathtools');
+foreach my $m ('', qw(p b B v V)) {
+  DefMacroI(T_CS("\\${m}NiceMatrix"), 'Optional', "\\begin{${m}matrix}");
+  DefMacroI(T_CS("\\end${m}NiceMatrix"), undef, "\\end{${m}matrix}"); }
+1;

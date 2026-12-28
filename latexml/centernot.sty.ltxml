@@ -1,0 +1,4 @@
+package LaTeXML::Package::Pool;
+use strict; use warnings; use LaTeXML::Package;
+DefMacro('\centernot', '\not');
+1;
